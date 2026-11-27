@@ -3,6 +3,7 @@ import express from 'express';
 import manhwaRouter from './routes/manhwaRouter.js';
 import usuarioRouter from './routes/usuarioRouter.js';
 import bibliotecaRouter from './routes/bibliotecaRouter.js';
+import historialRouter from './routes/historialRouter.js'
 import { verificarToken } from './middlewares/verificarToken.js';
 
 const app = express();
@@ -18,6 +19,7 @@ app.get('/', (req, res) => {
 app.use('/api/manhwas', manhwaRouter);
 app.use('/api/usuario', usuarioRouter);
 app.use('/api/biblioteca', bibliotecaRouter);
+app.use('/api/historial', historialRouter);
 
 app.get('/api/prueba-privada', verificarToken, (req, res) => {
     return res.status(200).json({
