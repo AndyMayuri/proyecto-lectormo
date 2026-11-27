@@ -240,3 +240,70 @@ export async function agregarReseña(req, res) {
         resena: data
     });
 }
+
+
+// Modificar reseña
+export async function modificarReseña(req, res) {
+    const manhwaId = Number(req.params.manhwaId);
+    const usuarioId = req.usuario.id;
+    const { puntuacion } = req.body;
+
+    // Validar ID del manhwa
+    if (!Number.isInteger(manhwaId) || manhwaId <= 0) {
+        return res.status(400).json({
+            mensaje: 'El ID del manhwa no es válido'
+        });
+    }
+
+    // Validar puntuación
+    if (!Number.isInteger(puntuacion) || puntuacion < 1 || puntuacion > 5) {
+        return res.status(400).json({
+            mensaje: 'La puntuación debe ser un número entero entre 1 y 5'
+        });
+    }
+
+    // Crear cliente autenticado
+    const token = req.headers.authorization.split(' ')[1];
+    const supabaseUsuario = crearClienteAutenticado(token);
+
+    // Modificar reseña
+    const { data, error } = await supabaseUsuario
+        .from('resenas')
+        .update({
+            puntuacion
+        })
+        .eq('usuario_id', usuarioId)
+        .eq('manhwa_id', manhwaId)
+        .select()
+        .single();
+
+    // Manejar errores
+    if (error) {
+        if (error.code === 'PGRST116') {
+            return res.status(404).json({
+                mensaje: 'No existe una reseña de este usuario para este manhwa'
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'No se pudo modificar la puntuación',
+            error: error.message
+        });
+    }
+
+    return res.status(200).json({
+        mensaje: 'Puntuación modificada correctamente',
+        resena: data
+    });
+}
+
+
+// Eliminar reseña
+export async function eliminarReseña(req, res) {
+    
+}
+
+// Manhwas mejor valorados
+export async function obtenerManhwasMejorPuntuados(req, res) {
+    
+}
