@@ -96,6 +96,77 @@ export async function agregarManhwaAlHistorial(req, res) {
     });
 }
 
-export async function obtenerHistorial(req, res){
+// Obtener el historial de lectura del usuario
+export async function obtenerHistorial(req, res) {
+    const usuarioId = req.usuario.id;
 
+    const token = req.headers.authorization.split(' ')[1];
+    const supabaseUsuario = crearClienteAutenticado(token);
+
+    const { data, error } = await supabaseUsuario
+        .from('historial_lectura')
+        .select(`
+            manhwa_id,
+            capitulo,
+            fecha_lectura,
+            manhwas (*)
+        `)
+        .eq('usuario_id', usuarioId)
+        .order('fecha_lectura', { ascending: false });
+
+    if (error) {
+        return res.status(500).json({
+            mensaje: 'No se pudo obtener el historial',
+            error: error.message
+        });
+    }
+
+    return res.status(200).json({
+        mensaje: 'Historial obtenido correctamente',
+        historial: data
+    });
+}
+
+
+// Eliminar un capítulo del historial
+export async function eliminarCapituloHistorial(req, res) {
+    try {
+        const usuarioId = req.usuario.id;
+        const { manhwaId, capitulo } = req.params;
+
+        const token = req.headers.authorization?.split(' ')[1];
+        const supabase = crearClienteAutenticado(token);
+
+        const { data, error } = await supabase
+            .from('historial_lectura')
+            .delete()
+            .eq('usuario_id', usuarioId)
+            .eq('manhwa_id', manhwaId)
+            .gte('capitulo', capitulo)
+            .select();
+
+        if (error) {
+            return res.status(500).json({
+                mensaje: 'No se pudo eliminar el capítulo del historial',
+                error: error.message
+            });
+        }
+
+        if (!data || data.length === 0) {
+            return res.status(404).json({
+                mensaje: 'No se encontró ese capítulo en tu historial'
+            });
+        }
+
+        return res.status(200).json({
+            mensaje: 'Capítulo eliminado correctamente del historial',
+            eliminado: data[0]
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            mensaje: 'Error interno del servidor',
+            error: error.message
+        });
+    }
 }

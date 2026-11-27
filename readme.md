@@ -1,4 +1,4 @@
-# OlympusScan 📚
+# proyecto-lectormo 📚
 
 API REST para una plataforma de lectura y gestión de manhwas, desarrollada con **Node.js, Express y Supabase**.
 
@@ -126,7 +126,6 @@ Los endpoints específicos de registro e inicio de sesión se encuentran definid
 |---|---|---|
 | POST | `/api/historial/:manhwaId/:capitulo` | Registrar capítulo leído |
 
-El historial se encuentra en desarrollo y se incorporarán nuevas operaciones de consulta y administración.
 
 ## 🔐 Autenticación y seguridad
 
@@ -195,12 +194,6 @@ Los endpoints se prueban utilizando **Postman**, verificando:
 - Autenticación de usuarios.
 - Permisos de acceso.
 - Integridad de las relaciones entre tablas.
-
-## 📌 Estado del proyecto
-
-El proyecto se encuentra en desarrollo.
-
-Actualmente se trabaja en la implementación de las funcionalidades de biblioteca e historial de lectura, junto con la integración de Supabase para la persistencia de datos y autenticación.
 
 ## 👨‍💻 Autor
 

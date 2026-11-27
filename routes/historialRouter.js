@@ -4,7 +4,8 @@ import { verificarToken } from '../middlewares/verificarToken.js';
 
 import {
     agregarManhwaAlHistorial,
-    obtenerHistorial
+    obtenerHistorial,
+    eliminarCapituloHistorial
 } from '../controllers/historialController.js';
 
 const historialRouter = express.Router();
@@ -16,5 +17,7 @@ historialRouter.post(
 );
 
 historialRouter.get('/', verificarToken, obtenerHistorial);
+
+historialRouter.delete('/:manhwaId/:capitulo', verificarToken, eliminarCapituloHistorial);
 
 export default historialRouter;
