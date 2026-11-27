@@ -1,4 +1,4 @@
-import { supabase } from '../config/supabase.js';
+import { supabase, crearClienteAutenticado } from '../config/supabase.js';
 
 // Obtener todos los manhwas
 export async function obtenerManhwas(req, res) {
@@ -176,4 +176,67 @@ export async function eliminarManhwa(req, res) {
     }
 
     return res.status(204).end();
+}
+
+
+
+// Agregar reseña a un manhwa
+export async function agregarReseña(req, res) {
+    const manhwaId = Number(req.params.manhwaId);
+    const usuarioId = req.usuario.id;
+    const { puntuacion } = req.body;
+
+    // Validar ID del manhwa
+    if (!Number.isInteger(manhwaId) || manhwaId <= 0) {
+        return res.status(400).json({
+            mensaje: 'El ID del manhwa no es válido'
+        });
+    }
+
+    // Validar puntuación
+    if (!Number.isInteger(puntuacion) || puntuacion < 1 || puntuacion > 5) {
+        return res.status(400).json({
+            mensaje: 'La puntuación debe ser un número entero entre 1 y 5'
+        });
+    }
+
+    // Crear cliente autenticado
+    const token = req.headers.authorization.split(' ')[1];
+    const supabaseUsuario = crearClienteAutenticado(token);
+
+    // Insertar reseña
+    const { data, error } = await supabaseUsuario
+        .from('resenas')
+        .insert({
+            usuario_id: usuarioId,
+            manhwa_id: manhwaId,
+            puntuacion
+        })
+        .select()
+        .single();
+
+    // Manejar errores
+    if (error) {
+        if (error.code === '23505') {
+            return res.status(409).json({
+                mensaje: 'Ya publicaste una puntuación para este manhwa'
+            });
+        }
+
+        if (error.code === '23503') {
+            return res.status(404).json({
+                mensaje: 'El manhwa no existe'
+            });
+        }
+
+        return res.status(500).json({
+            mensaje: 'No se pudo agregar la puntuación',
+            error: error.message
+        });
+    }
+
+    return res.status(201).json({
+        mensaje: 'Puntuación agregada correctamente',
+        resena: data
+    });
 }

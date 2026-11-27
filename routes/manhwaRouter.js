@@ -1,5 +1,7 @@
 import express from 'express';
 
+import { verificarToken } from '../middlewares/verificarToken.js';
+
 import {
     obtenerManhwas,
     obtenerManhwaPorId,
@@ -7,7 +9,11 @@ import {
     obtenerManhwasPorTitulo,
     agregarManhwa,
     actualizarEstado,
-    eliminarManhwa
+    eliminarManhwa,
+    agregarReseña,
+    modificarReseña,
+    eliminarReseña,
+    obtenerManhwasMejorPuntuados
 } from '../controllers/manhwaController.js';
 
 const manhwaRouter = express.Router();
@@ -32,5 +38,18 @@ manhwaRouter.patch('/:id', actualizarEstado);
 
 // Eliminar manhwa
 manhwaRouter.delete('/:id', eliminarManhwa);
+
+// Reseñar un manhwa
+manhwaRouter.post('/:manhwaId/resenas', verificarToken, agregarReseña);
+
+// Modificar reseña
+manhwaRouter.patch('/:manhwaId/resenas', verificarToken, modificarReseña);
+
+// Eliminar reseña
+manhwaRouter.delete('/:manhwaId/resenas', verificarToken, eliminarReseña);
+
+// Manhwas mejor valorados
+manhwaRouter.get('/mejor-valorados', obtenerManhwasMejorPuntuados);
+
 
 export default manhwaRouter;
